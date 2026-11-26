@@ -1,0 +1,13 @@
+:root {
+    /* ====Spacing==== */
+    --smallest-spacing: 4px;
+    --small-spacing: 8px;
+    --medium-spacing: 16px;
+    --large-spacing: 24px;
+    --largest-spacing: 32px;
+
+    /* ====Radius==== */
+    --small-radius: 4px;
+    --medium-radius: 8px;
+    --large-radius: 16px;
+}

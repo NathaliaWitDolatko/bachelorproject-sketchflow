@@ -1,0 +1,99 @@
+import { useLoaderData } from "react-router";
+import { boundary } from "@shopify/shopify-app-react-router/server";
+import { authenticate } from "../shopify.server";
+import { commissions } from "../data/commisions";
+import { FilterTabs } from "../components/FilterTabs";
+
+export const loader = async ({ request }) => {
+  await authenticate.admin(request);
+  return { commissions };
+};
+
+export default function Overview() {
+  const {commissions} = useLoaderData()
+
+  return (
+    <s-page>
+      <s-section heading="Overview">
+        <s-grid gridTemplateColumns="1fr 1fr 1fr" gap="small">
+          <s-box borderWidth="base" borderRadius="base" padding="small">
+            <s-text color="subdued">New Requests</s-text>
+            <s-heading fontSize="large">2</s-heading>
+          </s-box>
+          <s-box borderWidth="base" borderRadius="base" padding="small">
+            <s-text color="subdued">Your turn</s-text>
+            <s-heading>4</s-heading>
+          </s-box>
+          <s-box borderWidth="base" borderRadius="base" padding="small">
+            <s-text color="subdued">Due this week</s-text>
+            <s-heading>1</s-heading>
+          </s-box>
+        </s-grid>
+      </s-section>
+
+      <s-section>
+        <FilterTabs/>
+
+        <s-table>
+          <s-table-header-row>
+            <s-table-header>Client</s-table-header>
+            <s-table-header>Order</s-table-header>
+            <s-table-header>Step</s-table-header>
+            <s-table-header>Payment</s-table-header>
+            <s-table-header>Deadline</s-table-header>
+            <s-table-header></s-table-header>
+          </s-table-header-row>
+
+          <s-table-body>
+          {commissions.map((com) => (
+            <s-table-row key={com.id}>
+              <s-table-cell>
+                <s-stack direction="block">
+                <s-text>{com.clientName}</s-text>
+                <s-text color="subdued">{com.clientEmail}</s-text>
+                </s-stack>
+              </s-table-cell>
+
+              <s-table-cell>
+                <s-stack direction="block">
+                <s-text>{com.product}</s-text>
+                <s-text color="subdued">{com.type}</s-text>
+                </s-stack>
+              </s-table-cell>
+
+              <s-table-cell>
+                <s-stack direction="block">
+                <s-text>{com.step}</s-text>
+                {com.artistTurn ? <s-badge tone="info">Your turn</s-badge> : <s-badge tone="caution">Waiting for {com.clientName}</s-badge>}
+                </s-stack>
+              </s-table-cell>
+
+              <s-table-cell>
+                  {com.paid === true && <s-badge tone="success">Paid</s-badge>}
+                  {com.paid === false && <s-badge tone="warning">Unpaid</s-badge>}
+                  {com.paid === null && <s-text color="subdued">-</s-text>}
+              </s-table-cell>
+
+              <s-table-cell>
+                  <s-text>{com.deadline}</s-text>
+                  {com.deadline === null && <s-text color="subdued">-</s-text>}
+              </s-table-cell>
+
+                <s-table-cell>
+                    <s-icon type="chevron-right" />
+                </s-table-cell>
+          
+            </s-table-row>
+          ))};
+      
+          </s-table-body>
+        </s-table>
+      </s-section>
+
+    </s-page>
+  )
+}
+
+export const headers = (headersArgs) => {
+  return boundary.headers(headersArgs);
+};

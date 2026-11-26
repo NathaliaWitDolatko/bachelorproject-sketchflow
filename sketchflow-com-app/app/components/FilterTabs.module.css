@@ -1,0 +1,24 @@
+.tabsContainer {
+  display: flex;
+  justify-content: flex-start;
+  gap: var(--largest-spacing);
+  margin-left: var(--smallest-spacing);
+}
+
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-block: 8px;
+  padding-inline: 5px;
+  background: none;
+  border: none;
+  font: inherit;
+  margin-top: 0px;
+
+  p {
+    margin-top: 3px;
+    margin-bottom: 0;
+    font-size: 0.9rem;
+  }
+}
