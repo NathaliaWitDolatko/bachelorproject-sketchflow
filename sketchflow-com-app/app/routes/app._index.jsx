@@ -1,8 +1,9 @@
-import { useLoaderData } from "react-router";
+import { useLoaderData, Link } from "react-router";
 import { boundary } from "@shopify/shopify-app-react-router/server";
 import { authenticate } from "../shopify.server";
 import { commissions } from "../data/commisions";
 import { FilterTabs } from "../components/FilterTabs";
+import { useState } from "react";
 
 export const loader = async ({ request }) => {
   await authenticate.admin(request);
@@ -11,6 +12,15 @@ export const loader = async ({ request }) => {
 
 export default function Overview() {
   const {commissions} = useLoaderData()
+  const [activeTab, setActiveTab] = useState("all")
+
+  let listOfCommissions;
+  if (activeTab === "all") {
+    listOfCommissions = commissions
+  } else {
+    listOfCommissions = commissions.filter((com) => com.tabGroup === activeTab)
+  }
+  
 
   return (
     <s-page>
@@ -32,7 +42,7 @@ export default function Overview() {
       </s-section>
 
       <s-section>
-        <FilterTabs/>
+        <FilterTabs selected={activeTab} onSelect={setActiveTab} />
 
         <s-table>
           <s-table-header-row>
@@ -45,7 +55,7 @@ export default function Overview() {
           </s-table-header-row>
 
           <s-table-body>
-          {commissions.map((com) => (
+          {listOfCommissions.map((com) => (
             <s-table-row key={com.id}>
               <s-table-cell>
                 <s-stack direction="block">
@@ -80,7 +90,9 @@ export default function Overview() {
               </s-table-cell>
 
                 <s-table-cell>
+                  <Link to={com.id}>
                     <s-icon type="chevron-right" />
+                  </Link>
                 </s-table-cell>
           
             </s-table-row>

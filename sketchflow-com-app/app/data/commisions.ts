@@ -8,6 +8,7 @@ export const commissions = [
     artistTurn: false, 
     paid: true, 
     deadline: "21 nov",
+    tabGroup: "awaiting-client"
    },
 
   { id: 2, 
@@ -19,6 +20,7 @@ export const commissions = [
     artistTurn: true, 
     paid: true, 
     deadline: "23 nov", 
+    tabGroup: "your-turn"
   },
 
   { id: 3, 
@@ -30,6 +32,7 @@ export const commissions = [
     artistTurn: false, 
     paid: false, 
     deadline: "8 dec", 
+    tabGroup: "awaiting-client"
   },
 
   { id: 4, 
@@ -41,5 +44,6 @@ export const commissions = [
     artistTurn: true, 
     paid: null, 
     deadline: null, 
+    tabGroup: "new-request"
   },
 ];
