@@ -90,7 +90,7 @@ export default function Overview() {
               </s-table-cell>
 
                 <s-table-cell>
-                  <Link to={com.id}>
+                  <Link to={`commissions/${com.id}`}>
                     <s-icon type="chevron-right" />
                   </Link>
                 </s-table-cell>
