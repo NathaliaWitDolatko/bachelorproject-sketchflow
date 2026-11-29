@@ -1,5 +1,55 @@
 const METAOBJECT_TYPE = "$app:commission";
 
+export async function GetCommission(handle, graphql) {
+  const response = await graphql(
+    `
+      query GetCommission($handle: MetaobjectHandleInput!) {
+        metaobjectByHandle(handle: $handle) {
+            id
+            handle
+            updatedAt
+
+            name: field(key: "name") { jsonValue }
+            email: field(key: "email") { jsonValue }
+
+            price: field(key: "price") { jsonValue }
+            delivery: field(key: "delivery") { jsonValue }
+            status: field(key: "status") { jsonValue }
+            
+            description: field(key: "description") { jsonValue }
+            reference_images: field(key: "reference_images") { jsonValue }
+            licence_use: field(key: "licence_use") { jsonValue }
+
+            background: field(key: "background") { jsonValue }
+            expression: field(key: "expression") { jsonValue }
+            extra_requests: field(key: "extra_requests") { jsonValue }
+
+            product: field(key: "product") {
+              jsonValue
+              reference {
+                ... on Product {handle}
+              }
+            }
+      }
+    `,
+    {
+      variables: {
+        handle: { type: METAOBJECT_TYPE, handle },
+      },
+    },
+  );
+
+  const { data } = await response.json();
+  const metaobject = data?.metaobjectByHandle;
+
+  if (!metaobject) {
+    return null;
+  }
+
+  return transformMetaobject(metaobject);
+}
+
+
 export async function getCommissions(graphql) {
   const response = await graphql(
     ` 
@@ -44,6 +94,8 @@ export async function getCommissions(graphql) {
   return Promise.all(metaobjects.map((mo) => transformMetaobject(mo)));
 }
 
+
+
 async function transformMetaobject(metaobject) {
   const product = metaobject.product?.reference;
   const productId = metaobject.product?.jsonValue;
@@ -76,4 +128,105 @@ async function transformMetaobject(metaobject) {
     productImage: product?.media?.nodes[0]?.preview?.image?.url,
     productAlt: product?.media?.nodes[0]?.preview?.image?.altText,
   };
+}
+
+export async function saveCommissionRequest(handle, data, graphql) {
+  const response = await graphql(
+    `
+      mutation UpsertQRCode($handle: MetaobjectHandleInput!, $metaobject: MetaobjectUpsertInput!) {
+        metaobjectUpsert(handle: $handle, metaobject: $metaobject) {
+          metaobject { id handle }
+          userErrors { field message }
+        }
+      }
+    `,
+    {
+      variables: {
+        handle: { type: METAOBJECT_TYPE, handle },
+        metaobject: {
+          fields: [
+            { key: "name", value: data.name },
+            { key: "email", value: data.email },
+            { key: "price", value: data.price },
+            { key: "delivery", value: data.delivery },
+            { key: "status", value: data.status },
+            { key: "description", value: data.description },
+            { key: "licence_use", value: data.licenceUse },
+            { key: "background", value: data.background },
+            { key: "expression", value: data.expression },
+            { key: "extra_requests", value: data.extraRequests },
+            { key: "product", value: data.productId },
+          ],
+        },
+      },
+    },
+  );
+
+  const { data: responseData } = await response.json();
+  const { metaobjectUpsert } = responseData;
+
+  if (metaobjectUpsert.userErrors.length) {
+    throw new Error(metaobjectUpsert.userErrors[0].message);
+  }
+
+  return metaobjectUpsert.metaobject;
+}
+
+export async function deleteCommissionRequest(id, graphql) {
+  const response = await graphql(
+    `
+      mutation DeleteCommissionRequest($id: ID!) {
+        metaobjectDelete(id: $id) {
+          deletedId
+          userErrors { field message }
+        }
+      }
+    `,
+    {
+      variables: { id },
+    },
+  );
+
+  const { data } = await response.json();
+
+  if (data.metaobjectDelete.userErrors.length) {
+    throw new Error(data.metaobjectDelete.userErrors[0].message);
+  }
+}
+
+function slugify(text) {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+}
+
+export function generateHandle(title) {
+  return `${slugify(title)}-${Date.now().toString(36)}`;
+}
+
+export function validateCommissionRequest(data) {
+  const errors = {};
+
+  if (!data.name) {
+    errors.name = "Name is required";
+  }
+
+  if (!data.email) {
+    errors.email = "Email is required";
+  } else if (!data.email.includes("@")) {
+    errors.email = "Email must be valid";
+  }
+
+  if (!data.description) {
+    errors.description = "Description is required";
+  }
+
+  if (!data.licenceUse) {
+    errors.licenceUse = "Licence use is required";
+  }
+
+  if (Object.keys(errors).length) {
+    return errors;
+  }
 }
