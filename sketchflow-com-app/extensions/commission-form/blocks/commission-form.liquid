@@ -30,27 +30,27 @@
         <div class="commission-field">
             <label>Describe your commission</label>
             <p>What or who should be drawn?</p>
-            <textarea name="commission-description" rows="4" placeholder="Eg." required></textarea>
+            <textarea name="description" rows="4" placeholder="Eg." required></textarea>
         </div>
         
         <div class="commission-field">
             <label>Type of background</label>
             <div class="radio-option">
         <label>
-             <input type="radio" name="background" value="no-background">
+             <input type="radio" name="background" value="No background">
                 No background
         </label>
             
         <label>
-            <input type="radio" name="background" value="simple">
+            <input type="radio" name="background" value="Simple">
             Simple
         </label>
         <label>
-            <input type="radio" name="background" value="detailed">
+            <input type="radio" name="background" value="Detailed">
             Detailed
         </label>
         <label>
-            <input type="radio" name="background" value="scene">
+            <input type="radio" name="background" value="Scene">
             Scene
         </label>
     </div>
@@ -66,11 +66,11 @@
 
         <div class="radio-option">
         <label>
-            <input type="radio" name="license" value="personal" required>
+            <input type="radio" name="licence_use" value="Personal" required>
             Personal use
         </label>
         <label>
-            <input type="radio" name="license" value="commercial">
+            <input type="radio" name="licence_use" value="Commercial">
             Commercial use
         </label>
         </div>
@@ -81,7 +81,7 @@
     
     <div class="commission-field">
         <label>Any extra requests?</label>
-        <textarea name="extra-requests" rows="4" placeholder="Eg."></textarea>
+        <textarea name="extra_requests" rows="4" placeholder="Eg."></textarea>
     </div>
     
     <input type="hidden" name="productId" value="{{ product.id }}">

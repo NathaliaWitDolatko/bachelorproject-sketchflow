@@ -1,12 +1,13 @@
 import { useLoaderData, Link } from "react-router";
 import { boundary } from "@shopify/shopify-app-react-router/server";
 import { authenticate } from "../shopify.server";
-import { commissions } from "../data/commisions";
+import { getCommissions } from "../models/commission.server";
 import { FilterTabs } from "../components/FilterTabs";
 import { useState } from "react";
 
 export const loader = async ({ request }) => {
-  await authenticate.admin(request);
+  const { admin } = await authenticate.admin(request);
+  const commissions = await getCommissions(admin.graphql);
   return { commissions };
 };
 
@@ -59,38 +60,38 @@ export default function Overview() {
             <s-table-row key={com.id}>
               <s-table-cell>
                 <s-stack direction="block">
-                <s-text>{com.clientName}</s-text>
-                <s-text color="subdued">{com.clientEmail}</s-text>
+                <s-text>{com.name}</s-text>
+                <s-text color="subdued">{com.email}</s-text>
                 </s-stack>
               </s-table-cell>
 
               <s-table-cell>
                 <s-stack direction="block">
-                <s-text>{com.product}</s-text>
-                <s-text color="subdued">{com.type}</s-text>
+                <s-text>{com.productHandle}</s-text>
+                <s-text color="subdued">{com.background}</s-text>
                 </s-stack>
               </s-table-cell>
 
               <s-table-cell>
                 <s-stack direction="block">
-                <s-text>{com.step}</s-text>
-                {com.artistTurn ? <s-badge tone="info">Your turn</s-badge> : <s-badge tone="caution">Waiting for {com.clientName}</s-badge>}
+                <s-text>{com.status}</s-text>
+                {com.artistTurn ? <s-badge tone="info">Your turn</s-badge> : <s-badge tone="caution">Waiting for {com.name}</s-badge>}
                 </s-stack>
               </s-table-cell>
 
               <s-table-cell>
-                  {com.paid === true && <s-badge tone="success">Paid</s-badge>}
-                  {com.paid === false && <s-badge tone="warning">Unpaid</s-badge>}
-                  {com.paid === null && <s-text color="subdued">-</s-text>}
+                  {com.price === true && <s-badge tone="success">Paid</s-badge>}
+                  {com.price === false && <s-badge tone="warning">Unpaid</s-badge>}
+                  {com.price === null && <s-text color="subdued">-</s-text>}
               </s-table-cell>
 
               <s-table-cell>
-                  <s-text>{com.deadline}</s-text>
-                  {com.deadline === null && <s-text color="subdued">-</s-text>}
+                  <s-text>{com.delivery}</s-text>
+                  {com.delivery === null && <s-text color="subdued">-</s-text>}
               </s-table-cell>
 
                 <s-table-cell>
-                  <Link to={`commissions/${com.id}`}>
+                  <Link to={`commissions/${com.handle}`}>
                     <s-icon type="chevron-right" />
                   </Link>
                 </s-table-cell>
