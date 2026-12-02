@@ -1,0 +1,131 @@
+/* === General styling ===*/
+h2 {
+    font-size: 1.2rem;
+    font-weight: 500;
+    margin-bottom: 10px;
+}
+
+h3 {
+    font-size: 1.2rem;
+    font-weight: 500;
+    margin-bottom: 5px;
+}
+
+p {
+    font-size: 0.9rem;
+    margin-bottom: 5px;
+    font-weight: 300;
+}
+
+.commission-form {
+    display: flex;
+    padding: 10px;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+#commission-form {
+    outline: none;
+    border: none;
+    border-radius: 12px;
+    background-color: #F1F1F1;
+    max-width: 800px;
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    font-size: 1.2rem;
+    font-weight: 500;
+    cursor: pointer;
+    position: absolute;
+    top: 10px;
+    right: 10px;
+}
+
+.shopify-btn {
+    background-color: #4088E2;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding-block: 10px;
+    padding-inline: 20px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.btn {
+    background-color: #4088E2;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding-block: 10px;
+    padding-inline: 20px;
+    font-weight: 500;
+    cursor: pointer;
+    width: 100%;
+}
+
+.btn:hover {
+    background-color: #2C6CC4;
+    transition: 0.3s ease;
+}
+
+/* === Form Fields ===*/
+.commission-field {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 20px;
+
+    label{
+        font-weight: 500;
+        font-size: 0.9rem;
+        margin-bottom: 5px;
+    }
+
+    p {
+        font-size: 0.8rem;
+        font-weight: 300;
+        margin-bottom: 5px;
+    }
+}
+
+input:not([type="radio"]), textarea {
+    border: none;
+    border-radius: 6px;
+    padding: 7px;
+    font-size: 0.9rem;
+}
+
+.radio-option {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    label {
+        margin-bottom: 5px;
+        font-size: 0.8rem;
+        font-weight: 400;
+    }
+}
+/* === Product Details ===*/
+aside {
+    background-color: white;
+    border-radius: 12px;
+    padding: 20px;
+    height: 50%;
+    max-width: 300px;
+    img {
+        border-radius: 4px;
+        margin-bottom: -15px;
+    }
+
+    .product-info h3 {
+        margin-top: 30px;
+        margin-bottom: 0px;
+    }
+
+    .product-info p {
+        margin-top: 0px;
+    }
+}

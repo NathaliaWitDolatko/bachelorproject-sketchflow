@@ -1,11 +1,102 @@
+{{ 'commission-form.css' | asset_url | stylesheet_tag }}
 {% if product.tags contains 'commission' %}
-  <button>Send request</button>
+  <button class="shopify-btn" command="show-modal" commandfor="commission-form">Request Commission</button>
+
+  <dialog id="commission-form">
+    <section class="commission-form">
+        <aside>
+            <h2>You're requesting:</h2>
+              <img src="{{product.featured_image | image_url: width: 800  }}" alt="{{ product.featured_image.alt | escape}}">
+            <div class="product-info">
+                  <h3>{{product.title}}</h3>
+                  <p>From {{ product.price | money }}</p>     
+           </div>
+            <hr>
+            <p>You'll get an offer with the final price before paying for anything</p>
+        </aside>
+    
+        <form action="/apps/request-form" method="post">
+          <button class="close-btn" type="button" command="close" commandfor="commission-form">X</button>
+        <div class="commission-field">
+            <label>Name</label>
+            <input type="text" name="name" required>
+        </div>
+        
+        <div class="commission-field">
+            <label>Email</label>
+            <input type="email" name="email" required>
+        </div>
+        
+        <div class="commission-field">
+            <label>Describe your commission</label>
+            <p>What or who should be drawn?</p>
+            <textarea name="commission-description" rows="4" placeholder="Eg." required></textarea>
+        </div>
+        
+        <div class="commission-field">
+            <label>Type of background</label>
+            <div class="radio-option">
+        <label>
+             <input type="radio" name="background" value="no-background">
+                No background
+        </label>
+            
+        <label>
+            <input type="radio" name="background" value="simple">
+            Simple
+        </label>
+        <label>
+            <input type="radio" name="background" value="detailed">
+            Detailed
+        </label>
+        <label>
+            <input type="radio" name="background" value="scene">
+            Scene
+        </label>
+    </div>
+    </div>
+
+    <div class="commission-field">
+        <label>Reference images</label>
+        <button class="btn" type="button">Add images</button>
+    </div>
+    
+    <div class="commission-field">
+        <label>How will you be using this commission?</label>
+
+        <div class="radio-option">
+        <label>
+            <input type="radio" name="license" value="personal" required>
+            Personal use
+        </label>
+        <label>
+            <input type="radio" name="license" value="commercial">
+            Commercial use
+        </label>
+        </div>
+    </div>
+    
+    <h3>Extra details - Optional</h3>
+    <hr>
+    
+    <div class="commission-field">
+        <label>Any extra requests?</label>
+        <textarea name="extra-requests" rows="4" placeholder="Eg."></textarea>
+    </div>
+    
+    <input type="hidden" name="productId" value="{{ product.id }}">
+    
+    <button class="btn" type="submit">Send request</button>
+</form>
+</section>
+</dialog>
+
 {% endif %}
 
 {% schema %}
 {
-  "name": "Commission form",
-  "target": "section",
-  "settings": []
+    "name": "Commission form",
+    "target": "section",
+    "settings": []
 }
 {% endschema %}
