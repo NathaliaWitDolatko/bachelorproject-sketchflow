@@ -27,10 +27,28 @@ export async function GetCommission(handle, graphql) {
             product: field(key: "product") {
               jsonValue
               reference {
-                ... on Product {handle}
-              }
+                ... on Product {
+                    handle
+                    title
+                    description
+                    featuredMedia {
+                    preview {
+                        image {
+                        url
+                        altText
+                        }
+                    }
+                    }
+                    variants(first: 1) {
+                      nodes {
+                        price
+                      }
+                    }
+                }
+                }
             }
       }
+  }
     `,
     {
       variables: {
@@ -78,9 +96,28 @@ export async function getCommissions(graphql) {
             product: field(key: "product") {
               jsonValue
               reference {
-                ... on Product {handle}
-              }
+                ... on Product {
+                    handle
+                    title
+                    description
+                    featuredMedia {
+                    preview {
+                        image {
+                        url
+                        altText
+                        }
+                    }
+                    }
+                    variants(first: 1) {
+                      nodes {
+                        price
+                      }
+                    }
+                }
+                }
             }
+        }
+        }
       }
     `,
     {
@@ -125,15 +162,30 @@ async function transformMetaobject(metaobject) {
     productHandle: product?.handle,
     productDeleted: productId && !product,
     productTitle: product?.title,
-    productImage: product?.media?.nodes[0]?.preview?.image?.url,
-    productAlt: product?.media?.nodes[0]?.preview?.image?.altText,
+    productDescription: product?.description,
+    productImage: product?.featuredMedia?.preview?.image?.url,
+    productAlt: product?.featuredMedia?.preview?.image?.altText,
+    productPrice: product?.variants?.nodes?.[0]?.price,
   };
 }
 
 export async function saveCommissionRequest(handle, data, graphql) {
+    const fields = [
+      { key: "name", value: data.name },
+      { key: "email", value: data.email },
+      { key: "price", value: data.price },
+      { key: "delivery", value: data.delivery },
+      { key: "status", value: data.status },
+      { key: "description", value: data.description },
+      { key: "licence_use", value: data.licence_use },
+      { key: "background", value: data.background },
+      { key: "expression", value: data.expression },
+      { key: "extra_requests", value: data.extra_requests },
+      { key: "product", value: data.product },
+    ].filter((field) => field.value);
   const response = await graphql(
     `
-      mutation UpsertQRCode($handle: MetaobjectHandleInput!, $metaobject: MetaobjectUpsertInput!) {
+      mutation UpsertCommission($handle: MetaobjectHandleInput!, $metaobject: MetaobjectUpsertInput!) {
         metaobjectUpsert(handle: $handle, metaobject: $metaobject) {
           metaobject { id handle }
           userErrors { field message }
@@ -144,19 +196,7 @@ export async function saveCommissionRequest(handle, data, graphql) {
       variables: {
         handle: { type: METAOBJECT_TYPE, handle },
         metaobject: {
-          fields: [
-            { key: "name", value: data.name },
-            { key: "email", value: data.email },
-            { key: "price", value: data.price },
-            { key: "delivery", value: data.delivery },
-            { key: "status", value: data.status },
-            { key: "description", value: data.description },
-            { key: "licence_use", value: data.licenceUse },
-            { key: "background", value: data.background },
-            { key: "expression", value: data.expression },
-            { key: "extra_requests", value: data.extraRequests },
-            { key: "product", value: data.productId },
-          ],
+          fields: fields,
         },
       },
     },
@@ -222,8 +262,8 @@ export function validateCommissionRequest(data) {
     errors.description = "Description is required";
   }
 
-  if (!data.licenceUse) {
-    errors.licenceUse = "Licence use is required";
+  if (!data.licence_use) {
+    errors.licence_use = "Licence use is required";
   }
 
   if (Object.keys(errors).length) {

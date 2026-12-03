@@ -7,19 +7,19 @@ import { useState } from "react";
 
 export const loader = async ({ request }) => {
   const { admin } = await authenticate.admin(request);
-  const commissions = await getCommissions(admin.graphql);
-  return { commissions };
+  const commissionsData = await getCommissions(admin.graphql);
+  return { commissionsData };
 };
 
 export default function Overview() {
-  const {commissions} = useLoaderData()
+  const {commissionsData} = useLoaderData()
   const [activeTab, setActiveTab] = useState("all")
 
   let listOfCommissions;
   if (activeTab === "all") {
-    listOfCommissions = commissions
+    listOfCommissions = commissionsData
   } else {
-    listOfCommissions = commissions.filter((com) => com.tabGroup === activeTab)
+    listOfCommissions = commissionsData.filter((com) => com.tabGroup === activeTab)
   }
   
 
