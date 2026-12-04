@@ -12,16 +12,17 @@ export const loader = async ({ request }) => {
 };
 
 export default function Overview() {
-  const {commissionsData} = useLoaderData()
-  const [activeTab, setActiveTab] = useState("all")
+  const { commissionsData } = useLoaderData();
+  const [activeTab, setActiveTab] = useState("all");
 
   let listOfCommissions;
   if (activeTab === "all") {
-    listOfCommissions = commissionsData
+    listOfCommissions = commissionsData;
   } else {
-    listOfCommissions = commissionsData.filter((com) => com.tabGroup === activeTab)
+    listOfCommissions = commissionsData.filter(
+      (com) => com.tabGroup === activeTab,
+    );
   }
-  
 
   return (
     <s-page>
@@ -56,55 +57,59 @@ export default function Overview() {
           </s-table-header-row>
 
           <s-table-body>
-          {listOfCommissions.map((com) => (
-            <s-table-row key={com.id}>
-              <s-table-cell>
-                <s-stack direction="block">
-                <s-text>{com.name}</s-text>
-                <s-text color="subdued">{com.email}</s-text>
-                </s-stack>
-              </s-table-cell>
+            {listOfCommissions.map((com) => (
+              <s-table-row key={com.id}>
+                <s-table-cell>
+                  <s-stack direction="block">
+                    <s-text>{com.name}</s-text>
+                    <s-text color="subdued">{com.email}</s-text>
+                  </s-stack>
+                </s-table-cell>
 
-              <s-table-cell>
-                <s-stack direction="block">
-                <s-text>{com.productHandle}</s-text>
-                <s-text color="subdued">{com.background}</s-text>
-                </s-stack>
-              </s-table-cell>
+                <s-table-cell>
+                  <s-stack direction="block">
+                    <s-text>{com.productHandle}</s-text>
+                    <s-text color="subdued">{com.background}</s-text>
+                  </s-stack>
+                </s-table-cell>
 
-              <s-table-cell>
-                <s-stack direction="block">
-                <s-text>{com.status}</s-text>
-                {com.artistTurn ? <s-badge tone="info">Your turn</s-badge> : <s-badge tone="caution">Waiting for {com.name}</s-badge>}
-                </s-stack>
-              </s-table-cell>
+                <s-table-cell>
+                  <s-stack direction="block">
+                    <s-text>{com.status}</s-text>
+                    {com.artistTurn ? (
+                      <s-badge tone="info">Your turn</s-badge>
+                    ) : (
+                      <s-badge tone="caution">Waiting for {com.name}</s-badge>
+                    )}
+                  </s-stack>
+                </s-table-cell>
 
-              <s-table-cell>
+                <s-table-cell>
                   {com.price === true && <s-badge tone="success">Paid</s-badge>}
-                  {com.price === false && <s-badge tone="warning">Unpaid</s-badge>}
+                  {com.price === false && (
+                    <s-badge tone="warning">Unpaid</s-badge>
+                  )}
                   {com.price === null && <s-text color="subdued">-</s-text>}
-              </s-table-cell>
+                </s-table-cell>
 
-              <s-table-cell>
+                <s-table-cell>
                   <s-text>{com.delivery}</s-text>
                   {com.delivery === null && <s-text color="subdued">-</s-text>}
-              </s-table-cell>
+                </s-table-cell>
 
                 <s-table-cell>
                   <Link to={`commissions/${com.handle}`}>
                     <s-icon type="chevron-right" />
                   </Link>
                 </s-table-cell>
-          
-            </s-table-row>
-          ))};
-      
+              </s-table-row>
+            ))}
+            ;
           </s-table-body>
         </s-table>
       </s-section>
-
     </s-page>
-  )
+  );
 }
 
 export const headers = (headersArgs) => {

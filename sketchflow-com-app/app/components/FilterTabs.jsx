@@ -8,21 +8,21 @@ const tabs = [
   { id: "finished", label: "Finished", icon: "check-circle" },
 ];
 
-export function FilterTabs({ onSelect}){
+export function FilterTabs({ onSelect }) {
   return (
     <section className={style.tabsContainer}>
-    {tabs.map((tab) => (
-        <button 
-        key={tab.id}
-        className={style.tab}
-        onClick={() => {
-            onSelect(tab.id)}
-        }    
+      {tabs.map((tab) => (
+        <button
+          key={tab.id}
+          className={style.tab}
+          onClick={() => {
+            onSelect(tab.id);
+          }}
         >
-        <s-icon type={tab.icon}></s-icon>
-        <p>{tab.label}</p>
-      </button>
-    ))}    
+          <s-icon type={tab.icon}></s-icon>
+          <p>{tab.label}</p>
+        </button>
+      ))}
     </section>
   );
 }
