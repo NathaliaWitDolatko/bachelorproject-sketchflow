@@ -1,7 +1,12 @@
 import { useLoaderData } from "react-router";
 import { boundary } from "@shopify/shopify-app-react-router/server";
 import { authenticate } from "../shopify.server";
-import { GetCommission } from "../models/commission.server";
+import {
+  GetCommission,
+  createDraftOrder,
+  sendDraftOrderInvoice,
+  saveCommissionRequest,
+} from "../models/commission.server";
 import CommissionStep from "../components/CommissionStep";
 import Timeline from "../components/Timeline";
 import DetailsOverview from "../components/DetailsOverview";
@@ -17,16 +22,54 @@ export const loader = async ({ request, params }) => {
   return { commissionData };
 };
 
-export const action = async ({ request }) => {
-  await authenticate.admin(request);
+export const action = async ({ request, params }) => {
+  const { admin } = await authenticate.admin(request);
   const formData = await request.formData();
 
   const requestData = {
     offerPrice: formData.get("offerPrice"),
+    expectedDelivery: formData.get("expectedDelivery"),
     offerMessage: formData.get("offerMessage"),
   };
 
-  return requestData;
+  const commission = await GetCommission(params.id, admin.graphql);
+
+  const draftOrder = await createDraftOrder(
+    {
+      email: commission.email,
+      lineItems: [
+        {
+          title: `Commission for ${commission.name} - ${commission.productTitle}`,
+          quantity: 1,
+          originalUnitPriceWithCurrency: {
+            amount: requestData.offerPrice,
+            currencyCode: "DKK",
+          },
+        },
+      ],
+    },
+    admin.graphql,
+  );
+
+  await sendDraftOrderInvoice(
+    draftOrder.id,
+    requestData.offerMessage,
+    admin.graphql,
+  );
+
+  await saveCommissionRequest(
+    params.id,
+    {
+      price: requestData.offerPrice,
+      delivery: requestData.expectedDelivery,
+      offerSentAt: new Date().toISOString().slice(0, 10),
+      offerMessage: requestData.offerMessage,
+      status: "Offer",
+    },
+    admin.graphql,
+  );
+
+  return { success: true };
 };
 
 export default function CommissionTimeline() {

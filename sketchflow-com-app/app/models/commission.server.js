@@ -5,50 +5,78 @@ export async function GetCommission(handle, graphql) {
     `
       query GetCommission($handle: MetaobjectHandleInput!) {
         metaobjectByHandle(handle: $handle) {
-            id
-            handle
-            updatedAt
+          id
+          handle
+          updatedAt
 
-            name: field(key: "name") { jsonValue }
-            email: field(key: "email") { jsonValue }
+          name: field(key: "name") {
+            jsonValue
+          }
+          email: field(key: "email") {
+            jsonValue
+          }
 
-            price: field(key: "price") { jsonValue }
-            delivery: field(key: "delivery") { jsonValue }
-            status: field(key: "status") { jsonValue }
-            
-            description: field(key: "description") { jsonValue }
-            reference_images: field(key: "reference_images") { jsonValue }
-            licence_use: field(key: "licence_use") { jsonValue }
+          price: field(key: "price") {
+            jsonValue
+          }
+          delivery: field(key: "delivery") {
+            jsonValue
+          }
+          offer_sent_at: field(key: "offer_sent_at") {
+            jsonValue
+          }
+          offer_message: field(key: "offer_message") {
+            jsonValue
+          }
+          status: field(key: "status") {
+            jsonValue
+          }
 
-            background: field(key: "background") { jsonValue }
-            expression: field(key: "expression") { jsonValue }
-            extra_requests: field(key: "extra_requests") { jsonValue }
+          description: field(key: "description") {
+            jsonValue
+          }
+          reference_images: field(key: "reference_images") {
+            jsonValue
+          }
+          licence_use: field(key: "licence_use") {
+            jsonValue
+          }
 
-            product: field(key: "product") {
-              jsonValue
-              reference {
-                ... on Product {
-                    handle
-                    title
-                    description
-                    featuredMedia {
-                    preview {
-                        image {
-                        url
-                        altText
-                        }
+          background: field(key: "background") {
+            jsonValue
+          }
+          expression: field(key: "expression") {
+            jsonValue
+          }
+          extra_requests: field(key: "extra_requests") {
+            jsonValue
+          }
+
+          product: field(key: "product") {
+            jsonValue
+            reference {
+              ... on Product {
+                handle
+                title
+                description
+                featuredMedia {
+                  preview {
+                    image {
+                      url
+                      altText
                     }
-                    }
-                    variants(first: 1) {
-                      nodes {
-                        price
-                      }
-                    }
+                  }
                 }
+                variants(first: 1) {
+                  nodes {
+                    price
+                  }
                 }
+              }
             }
+          }
+        }
       }
-  }
     `,
     {
       variables: {
@@ -67,56 +95,88 @@ export async function GetCommission(handle, graphql) {
   return transformMetaobject(metaobject);
 }
 
-
 export async function getCommissions(graphql) {
   const response = await graphql(
-    ` 
-    query GetCommissions($type: String!) {
-        metaobjects(type: $type, first: 50, sortKey: "updated_at", reverse: true) {
+    `
+      query GetCommissions($type: String!) {
+        metaobjects(
+          type: $type
+          first: 50
+          sortKey: "updated_at"
+          reverse: true
+        ) {
           nodes {
             id
             handle
             updatedAt
 
-            name: field(key: "name") { jsonValue }
-            email: field(key: "email") { jsonValue }
+            name: field(key: "name") {
+              jsonValue
+            }
+            email: field(key: "email") {
+              jsonValue
+            }
 
-            price: field(key: "price") { jsonValue }
-            delivery: field(key: "delivery") { jsonValue }
-            status: field(key: "status") { jsonValue }
-            
-            description: field(key: "description") { jsonValue }
-            reference_images: field(key: "reference_images") { jsonValue }
-            licence_use: field(key: "licence_use") { jsonValue }
+            price: field(key: "price") {
+              jsonValue
+            }
+            delivery: field(key: "delivery") {
+              jsonValue
+            }
+            offer_sent_at: field(key: "offer_sent_at") {
+              jsonValue
+            }
+            offer_message: field(key: "offer_message") {
+              jsonValue
+            }
+            status: field(key: "status") {
+              jsonValue
+            }
 
-            background: field(key: "background") { jsonValue }
-            expression: field(key: "expression") { jsonValue }
-            extra_requests: field(key: "extra_requests") { jsonValue }
+            description: field(key: "description") {
+              jsonValue
+            }
+            reference_images: field(key: "reference_images") {
+              jsonValue
+            }
+            licence_use: field(key: "licence_use") {
+              jsonValue
+            }
+
+            background: field(key: "background") {
+              jsonValue
+            }
+            expression: field(key: "expression") {
+              jsonValue
+            }
+            extra_requests: field(key: "extra_requests") {
+              jsonValue
+            }
 
             product: field(key: "product") {
               jsonValue
               reference {
                 ... on Product {
-                    handle
-                    title
-                    description
-                    featuredMedia {
+                  handle
+                  title
+                  description
+                  featuredMedia {
                     preview {
-                        image {
+                      image {
                         url
                         altText
-                        }
-                    }
-                    }
-                    variants(first: 1) {
-                      nodes {
-                        price
                       }
                     }
+                  }
+                  variants(first: 1) {
+                    nodes {
+                      price
+                    }
+                  }
                 }
-                }
+              }
             }
-        }
+          }
         }
       }
     `,
@@ -130,8 +190,6 @@ export async function getCommissions(graphql) {
 
   return Promise.all(metaobjects.map((mo) => transformMetaobject(mo)));
 }
-
-
 
 async function transformMetaobject(metaobject) {
   const product = metaobject.product?.reference;
@@ -148,6 +206,8 @@ async function transformMetaobject(metaobject) {
 
     price: metaobject.price?.jsonValue,
     delivery: metaobject.delivery?.jsonValue,
+    offerSentAt: metaobject.offer_sent_at?.jsonValue,
+    offerMessage: metaobject.offer_message?.jsonValue,
     status: metaobject.status?.jsonValue,
 
     description: metaobject.description?.jsonValue,
@@ -170,25 +230,36 @@ async function transformMetaobject(metaobject) {
 }
 
 export async function saveCommissionRequest(handle, data, graphql) {
-    const fields = [
-      { key: "name", value: data.name },
-      { key: "email", value: data.email },
-      { key: "price", value: data.price },
-      { key: "delivery", value: data.delivery },
-      { key: "status", value: data.status },
-      { key: "description", value: data.description },
-      { key: "licence_use", value: data.licence_use },
-      { key: "background", value: data.background },
-      { key: "expression", value: data.expression },
-      { key: "extra_requests", value: data.extra_requests },
-      { key: "product", value: data.product },
-    ].filter((field) => field.value);
+  const fields = [
+    { key: "name", value: data.name },
+    { key: "email", value: data.email },
+    { key: "price", value: data.price },
+    { key: "delivery", value: data.delivery },
+    { key: "offer_sent_at", value: data.offerSentAt },
+    { key: "offer_message", value: data.offerMessage },
+    { key: "status", value: data.status },
+    { key: "description", value: data.description },
+    { key: "licence_use", value: data.licence_use },
+    { key: "background", value: data.background },
+    { key: "expression", value: data.expression },
+    { key: "extra_requests", value: data.extra_requests },
+    { key: "product", value: data.product },
+  ].filter((field) => field.value);
   const response = await graphql(
     `
-      mutation UpsertCommission($handle: MetaobjectHandleInput!, $metaobject: MetaobjectUpsertInput!) {
+      mutation UpsertCommission(
+        $handle: MetaobjectHandleInput!
+        $metaobject: MetaobjectUpsertInput!
+      ) {
         metaobjectUpsert(handle: $handle, metaobject: $metaobject) {
-          metaobject { id handle }
-          userErrors { field message }
+          metaobject {
+            id
+            handle
+          }
+          userErrors {
+            field
+            message
+          }
         }
       }
     `,
@@ -218,7 +289,10 @@ export async function deleteCommissionRequest(id, graphql) {
       mutation DeleteCommissionRequest($id: ID!) {
         metaobjectDelete(id: $id) {
           deletedId
-          userErrors { field message }
+          userErrors {
+            field
+            message
+          }
         }
       }
     `,
@@ -269,4 +343,72 @@ export function validateCommissionRequest(data) {
   if (Object.keys(errors).length) {
     return errors;
   }
+}
+
+export async function createDraftOrder(input, graphql) {
+  const response = await graphql(
+    `
+      mutation draftOrderCreate($input: DraftOrderInput!) {
+        draftOrderCreate(input: $input) {
+          draftOrder {
+            id
+            name
+          }
+          userErrors {
+            field
+            message
+          }
+        }
+      }
+    `,
+    {
+      variables: { input },
+    },
+  );
+
+  const { data } = await response.json();
+  const result = data.draftOrderCreate;
+
+  if (result.userErrors.length > 0) {
+    throw new Error(result.userErrors[0].message);
+  }
+
+  return result.draftOrder;
+}
+
+export async function sendDraftOrderInvoice(id, offerMessage, graphql) {
+  const response = await graphql(
+    `
+      mutation SendCommissionInvoice($id: ID!, $email: EmailInput) {
+        draftOrderInvoiceSend(id: $id, email: $email) {
+          draftOrder {
+            id
+            name
+            status
+            invoiceSentAt
+            invoiceUrl
+          }
+          userErrors {
+            field
+            message
+          }
+        }
+      }
+    `,
+    {
+      variables: {
+        id,
+        email: { customMessage: offerMessage },
+      },
+    },
+  );
+
+  const { data } = await response.json();
+  const result = data.draftOrderInvoiceSend;
+
+  if (result.userErrors.length > 0) {
+    throw new Error(result.userErrors[0].message);
+  }
+
+  return result.draftOrder;
 }

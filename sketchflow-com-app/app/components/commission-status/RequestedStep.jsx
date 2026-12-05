@@ -1,4 +1,9 @@
+import { Form } from "react-router";
+import { useRef } from "react";
+
 export default function RequestedStep({ commissionData }) {
+  const formRef = useRef(null);
+
   return (
     <s-section>
       <s-heading fontSize="large-200">Review request</s-heading>
@@ -20,7 +25,7 @@ export default function RequestedStep({ commissionData }) {
             {commissionData.background}
           </s-paragraph>
           <s-paragraph>
-            <s-text fontWeight="bold">Use:</s-text> {commissionData.licence_use}
+            <s-text fontWeight="bold">Use:</s-text> {commissionData.licenceUse}
           </s-paragraph>
         </s-stack>
 
@@ -57,10 +62,15 @@ export default function RequestedStep({ commissionData }) {
           <s-button>Decline</s-button>
         </s-stack>
 
-        <form method="post">
-          <s-modal id="accept-request-form" heading="Accept request">
+        <s-modal id="accept-request-form" heading="Accept request">
+          <Form ref={formRef} method="post">
             <s-stack gap="base">
               <s-money-field label="Price" name="offerPrice" required />
+              <s-date-field
+                label="Expected delivery"
+                name="expectedDelivery"
+                required
+              />
               <s-text-area
                 label="Message (optional)"
                 name="offerMessage"
@@ -68,14 +78,18 @@ export default function RequestedStep({ commissionData }) {
                 placeholder="Enter your message for the client here..."
               />
             </s-stack>
-            <s-button slot="primary-action" variant="primary">
-              Send offer
-            </s-button>
-            <s-button commandFor="accept-request-form" command="--hide">
-              Cancel
-            </s-button>
-          </s-modal>
-        </form>
+          </Form>
+          <s-button
+            slot="primary-action"
+            variant="primary"
+            onClick={() => formRef.current?.requestSubmit()}
+          >
+            Send offer
+          </s-button>
+          <s-button commandFor="accept-request-form" command="--hide">
+            Cancel
+          </s-button>
+        </s-modal>
       </s-stack>
     </s-section>
   );

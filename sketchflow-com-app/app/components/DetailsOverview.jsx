@@ -1,4 +1,67 @@
 export default function DetailsOverview({ productData }) {
+  if (productData.status !== "Requested") {
+    return (
+      <s-section>
+        <s-stack direction="block" gap="base">
+          <s-heading fontSize="large-200">Commission details</s-heading>
+          <s-divider />
+
+          <s-stack>
+            <s-paragraph>
+              <s-text fontWeight="bold">Name:</s-text> {productData.name}
+            </s-paragraph>
+            <s-paragraph>
+              <s-text fontWeight="bold">Email:</s-text> {productData.email}
+            </s-paragraph>
+            <s-paragraph>
+              <s-text fontWeight="bold">Price:</s-text> {productData.price}
+            </s-paragraph>
+            <s-paragraph>
+              <s-text fontWeight="bold">Delivery:</s-text>{" "}
+              {productData.delivery}
+            </s-paragraph>
+          </s-stack>
+
+          <s-divider />
+
+          <s-stack>
+            <s-paragraph>
+              <s-text fontWeight="bold">Background:</s-text>{" "}
+              {productData.background}
+            </s-paragraph>
+            <s-paragraph>
+              <s-text fontWeight="bold">Use:</s-text> {productData.licenceUse}
+            </s-paragraph>
+          </s-stack>
+
+          <s-divider />
+
+          <s-stack>
+            <s-paragraph>
+              <s-text fontWeight="bold">Description:</s-text>{" "}
+              {productData.description}
+            </s-paragraph>
+          </s-stack>
+
+          <s-divider />
+
+          <s-stack>
+            <s-paragraph>
+              <s-text fontWeight="bold">Extra requests:</s-text>{" "}
+              {productData.name}
+            </s-paragraph>
+          </s-stack>
+
+          <s-stack>
+            <s-paragraph>
+              <s-text fontWeight="bold">Reference images:</s-text>{" "}
+            </s-paragraph>
+          </s-stack>
+        </s-stack>
+      </s-section>
+    );
+  }
+
   return (
     <s-section>
       <s-stack direction="block" gap="base">

@@ -7,7 +7,7 @@ embedded = true
 
 [access_scopes]
 # Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
-scopes = "read_products,read_metaobjects,write_products,write_metaobject_definitions,write_metaobjects, write_app_proxy"
+scopes = "read_products,read_metaobjects,write_products,write_metaobject_definitions,write_metaobjects, write_app_proxy, write_draft_orders"
 
 [product.metafields.app.demo_info]
 type = "single_line_text_field"
@@ -113,6 +113,14 @@ type = "number_decimal"
 [metaobjects.app.commission.fields.delivery]
 name = "Delivery"
 type = "date"
+
+[metaobjects.app.commission.fields.offer_sent_at]
+name = "Offer sent at"
+type = "date"
+
+[metaobjects.app.commission.fields.offer_message]
+name = "Offer message"
+type = "multi_line_text_field"
 
 [metaobjects.app.commission.fields.status]
 name = "Status"
