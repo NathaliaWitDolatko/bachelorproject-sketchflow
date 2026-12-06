@@ -36,6 +36,7 @@ export const action = async ({ request, params }) => {
 
   const draftOrder = await createDraftOrder(
     {
+      customAttributes: [{ key: "commission_id", value: params.id }],
       email: commission.email,
       lineItems: [
         {

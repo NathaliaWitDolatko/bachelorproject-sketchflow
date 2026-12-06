@@ -7,7 +7,7 @@ embedded = true
 
 [access_scopes]
 # Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
-scopes = "read_products,read_metaobjects,write_products,write_metaobject_definitions,write_metaobjects, write_app_proxy, write_draft_orders"
+scopes = "read_products,read_metaobjects,write_products,write_metaobject_definitions,write_metaobjects, write_app_proxy, write_draft_orders, read_orders"
 
 [product.metafields.app.demo_info]
 type = "single_line_text_field"
@@ -43,6 +43,10 @@ api_version = "2027-01"
   [[webhooks.subscriptions]]
   uri = "/webhooks/app/scopes_update"
   topics = [ "app/scopes_update" ]
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/orders/paid"
+  topics = [ "orders/paid" ]
 
 [events]
 api_version = "2026-10"
