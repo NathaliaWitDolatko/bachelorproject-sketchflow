@@ -1,24 +1,39 @@
 .tabsContainer {
   display: flex;
-  justify-content: flex-start;
-  gap: var(--largest-spacing);
-  margin-left: var(--smallest-spacing);
+  gap: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-bottom: 12px;
 }
 
 .tab {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  padding-block: 8px;
-  padding-inline: 5px;
+  gap: 6px;
+  white-space: nowrap;
   background: none;
   border: none;
   font: inherit;
-  margin-top: 0px;
+  font-size: 0.8rem;
+  color: hsl(0, 1%, 32%);
+  padding-inline: 8px;
+  cursor: pointer;
 
   p {
     margin-top: 3px;
     margin-bottom: 0;
-    font-size: 0.9rem;
   }
+}
+
+.tab:hover {
+  background: hsl(0, 0%, 97%);
+  color: hsl(0, 0%, 11%);
+  border-radius: 10px;
+}
+
+.active {
+  background: hsl(0, 0%, 97%);
+  color: hsl(0, 0%, 11%);
+  font-weight: 600;
+  border-radius: 10px;
 }

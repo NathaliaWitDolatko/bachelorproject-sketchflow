@@ -11,103 +11,177 @@ export const loader = async ({ request }) => {
   return { commissionsData };
 };
 
+function matchStatusToTab(status) {
+  if (status === "Requested") return "new-request";
+  if (status === "In progress") return "to-do";
+  if (status === "Completed") return "finished";
+  return "awaiting-client";
+}
+
+function isPaid(status) {
+  return ["In progress", "Feedback", "Final drawing", "Completed"].includes(
+    status,
+  );
+}
+
 export default function Overview() {
   const { commissionsData } = useLoaderData();
-  const [activeTab, setActiveTab] = useState("all");
+  const [activeTab, setActiveTab] = useState("to-do");
 
   let listOfCommissions;
   if (activeTab === "all") {
     listOfCommissions = commissionsData;
   } else {
     listOfCommissions = commissionsData.filter(
-      (com) => com.tabGroup === activeTab,
+      (com) => matchStatusToTab(com.status) === activeTab,
     );
+  }
+
+  const newRequests = commissionsData.filter(
+    (com) => matchStatusToTab(com.status) === "new-request",
+  ).length;
+
+  const toDoCount = commissionsData.filter(
+    (com) => matchStatusToTab(com.status) === "to-do",
+  ).length;
+
+  const today = new Date();
+  const inOneWeek = new Date().setDate(today.getDate() + 7);
+
+  let dueThisWeekCount = 0;
+  for (const com of commissionsData) {
+    if (!com.delivery) continue;
+
+    if (matchStatusToTab(com.status) === "finished") continue;
+
+    const deadline = new Date(com.delivery);
+
+    if (deadline >= today && deadline <= inOneWeek) {
+      dueThisWeekCount = dueThisWeekCount + 1;
+    }
   }
 
   return (
     <s-page>
-      <s-section heading="Overview">
-        <s-grid gridTemplateColumns="1fr 1fr 1fr" gap="small">
-          <s-box borderWidth="base" borderRadius="base" padding="small">
-            <s-text color="subdued">New Requests</s-text>
-            <s-heading fontSize="large">2</s-heading>
-          </s-box>
-          <s-box borderWidth="base" borderRadius="base" padding="small">
-            <s-text color="subdued">Your turn</s-text>
-            <s-heading>4</s-heading>
-          </s-box>
-          <s-box borderWidth="base" borderRadius="base" padding="small">
-            <s-text color="subdued">Due this week</s-text>
-            <s-heading>1</s-heading>
-          </s-box>
-        </s-grid>
-      </s-section>
+      <s-stack gap="large">
+        <s-stack>
+          <s-heading fontSize="large-200">
+            Welcome to your commissions dashboard
+          </s-heading>
+          <s-heading fontSize="base" color="subdued">
+            Here you can view and keep track of all of your commissions.
+          </s-heading>
+        </s-stack>
 
-      <s-section>
-        <FilterTabs selected={activeTab} onSelect={setActiveTab} />
+        <s-section gap="base">
+          <s-grid gridTemplateColumns="1fr 1fr 1fr" gap="small">
+            <s-box borderWidth="base" borderRadius="base" padding="small">
+              <s-heading fontSize="base" color="subdued">
+                To do
+              </s-heading>
+              <s-text fontSize="large">{toDoCount}</s-text>
+            </s-box>
+            <s-box borderWidth="base" borderRadius="base" padding="small">
+              <s-heading fontSize="base" color="subdued">
+                New Requests
+              </s-heading>
+              <s-text fontSize="large">{newRequests}</s-text>
+            </s-box>
+            <s-box borderWidth="base" borderRadius="base" padding="small">
+              <s-heading fontSize="base" color="subdued">
+                Due this week
+              </s-heading>
+              <s-text fontSize="large">{dueThisWeekCount}</s-text>
+            </s-box>
+          </s-grid>
+        </s-section>
 
-        <s-table>
-          <s-table-header-row>
-            <s-table-header>Client</s-table-header>
-            <s-table-header>Order</s-table-header>
-            <s-table-header>Step</s-table-header>
-            <s-table-header>Payment</s-table-header>
-            <s-table-header>Deadline</s-table-header>
-            <s-table-header></s-table-header>
-          </s-table-header-row>
+        <s-section>
+          <FilterTabs selected={activeTab} onSelect={setActiveTab} />
 
-          <s-table-body>
-            {listOfCommissions.map((com) => (
-              <s-table-row key={com.id}>
-                <s-table-cell>
-                  <s-stack direction="block">
-                    <s-text>{com.name}</s-text>
-                    <s-text color="subdued">{com.email}</s-text>
-                  </s-stack>
-                </s-table-cell>
+          {listOfCommissions.length === 0 ? (
+            <s-box padding="large-200">
+              <s-stack alignItems="center">
+                <s-text color="subdued">Nothing here right now</s-text>
+              </s-stack>
+            </s-box>
+          ) : (
+            <s-table>
+              <s-table-header-row>
+                <s-table-header>Client</s-table-header>
+                <s-table-header>Order</s-table-header>
+                <s-table-header>Step</s-table-header>
+                <s-table-header>Payment</s-table-header>
+                <s-table-header>Deadline</s-table-header>
+                <s-table-header></s-table-header>
+              </s-table-header-row>
 
-                <s-table-cell>
-                  <s-stack direction="block">
-                    <s-text>{com.productHandle}</s-text>
-                    <s-text color="subdued">{com.background}</s-text>
-                  </s-stack>
-                </s-table-cell>
+              <s-table-body>
+                {listOfCommissions.map((com) => (
+                  <s-table-row key={com.id}>
+                    <s-table-cell>
+                      <s-stack direction="block">
+                        <s-text>{com.name}</s-text>
+                        <s-text fontSize="small" color="subdued">
+                          {com.email}
+                        </s-text>
+                      </s-stack>
+                    </s-table-cell>
 
-                <s-table-cell>
-                  <s-stack direction="block">
-                    <s-text>{com.status}</s-text>
-                    {com.artistTurn ? (
-                      <s-badge tone="info">Your turn</s-badge>
-                    ) : (
-                      <s-badge tone="caution">Waiting for {com.name}</s-badge>
-                    )}
-                  </s-stack>
-                </s-table-cell>
+                    <s-table-cell>
+                      <s-stack direction="block">
+                        <s-text>{com.productHandle}</s-text>
+                        <s-text fontSize="small" color="subdued">
+                          {com.background}
+                        </s-text>
+                      </s-stack>
+                    </s-table-cell>
 
-                <s-table-cell>
-                  {com.price === true && <s-badge tone="success">Paid</s-badge>}
-                  {com.price === false && (
-                    <s-badge tone="warning">Unpaid</s-badge>
-                  )}
-                  {com.price === null && <s-text color="subdued">-</s-text>}
-                </s-table-cell>
+                    <s-table-cell>
+                      <s-stack direction="block">
+                        <s-text>{com.status}</s-text>
+                        {matchStatusToTab(com.status) === "awaiting-client" ? (
+                          <s-badge tone="caution">
+                            Waiting for {com.name}
+                          </s-badge>
+                        ) : matchStatusToTab(com.status) === "finished" ? (
+                          <s-badge tone="success">Done</s-badge>
+                        ) : (
+                          <s-badge tone="info">To do</s-badge>
+                        )}
+                      </s-stack>
+                    </s-table-cell>
 
-                <s-table-cell>
-                  <s-text>{com.delivery}</s-text>
-                  {com.delivery === null && <s-text color="subdued">-</s-text>}
-                </s-table-cell>
+                    <s-table-cell>
+                      {isPaid(com.status) ? (
+                        <s-badge tone="success">Paid</s-badge>
+                      ) : com.price ? (
+                        <s-badge tone="warning">Unpaid</s-badge>
+                      ) : (
+                        <s-text color="subdued">-</s-text>
+                      )}
+                    </s-table-cell>
 
-                <s-table-cell>
-                  <Link to={`commissions/${com.handle}`}>
-                    <s-icon type="chevron-right" />
-                  </Link>
-                </s-table-cell>
-              </s-table-row>
-            ))}
-            ;
-          </s-table-body>
-        </s-table>
-      </s-section>
+                    <s-table-cell>
+                      {com.delivery ? (
+                        <s-text>{com.delivery}</s-text>
+                      ) : (
+                        <s-text color="subdued">-</s-text>
+                      )}
+                    </s-table-cell>
+
+                    <s-table-cell>
+                      <Link to={`commissions/${com.handle}`}>
+                        <s-icon type="chevron-right" />
+                      </Link>
+                    </s-table-cell>
+                  </s-table-row>
+                ))}
+              </s-table-body>
+            </s-table>
+          )}
+        </s-section>
+      </s-stack>
     </s-page>
   );
 }
