@@ -14,7 +14,7 @@ export default function DetailsOverview({ productData }) {
               <s-text fontWeight="bold">Email:</s-text> {productData.email}
             </s-paragraph>
             <s-paragraph>
-              <s-text fontWeight="bold">Price:</s-text> {productData.price}
+              <s-text fontWeight="bold">Price:</s-text> {productData.price} USD
             </s-paragraph>
             <s-paragraph>
               <s-text fontWeight="bold">Delivery:</s-text>{" "}
@@ -48,15 +48,27 @@ export default function DetailsOverview({ productData }) {
           <s-stack>
             <s-paragraph>
               <s-text fontWeight="bold">Extra requests:</s-text>{" "}
-              {productData.name}
+              {productData.extraRequests}
             </s-paragraph>
           </s-stack>
 
-          <s-stack>
-            <s-paragraph>
-              <s-text fontWeight="bold">Reference images:</s-text>{" "}
-            </s-paragraph>
-          </s-stack>
+          {productData.referenceImages.length > 0 && (
+            <s-stack gap="small">
+              <s-text fontWeight="bold">Reference images:</s-text>
+              <s-grid gridTemplateColumns="1fr 1fr 1fr" gap="small">
+                {productData.referenceImages.map(
+                  (image) =>
+                    image.url && (
+                      <s-image
+                        key={image.id}
+                        src={image.url}
+                        alt="Reference image"
+                      />
+                    ),
+                )}
+              </s-grid>
+            </s-stack>
+          )}
         </s-stack>
       </s-section>
     );

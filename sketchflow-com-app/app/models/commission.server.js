@@ -31,12 +31,43 @@ export async function GetCommission(handle, graphql) {
           status: field(key: "status") {
             jsonValue
           }
+          sketch_file: field(key: "sketch_file") {
+            reference {
+              ... on MediaImage {
+                image {
+                  url
+                }
+              }
+            }
+          }
+          sketch_message: field(key: "sketch_message") {
+            jsonValue
+          }
+          final_file: field(key: "final_file") {
+            reference {
+              ... on MediaImage {
+                image {
+                  url
+                }
+              }
+            }
+          }
 
           description: field(key: "description") {
             jsonValue
           }
           reference_images: field(key: "reference_images") {
-            jsonValue
+            references(first: 6) {
+              nodes {
+                ... on MediaImage {
+                  id
+                  fileStatus
+                  image {
+                    url
+                  }
+                }
+              }
+            }
           }
           licence_use: field(key: "licence_use") {
             jsonValue
@@ -137,7 +168,17 @@ export async function getCommissions(graphql) {
               jsonValue
             }
             reference_images: field(key: "reference_images") {
-              jsonValue
+              references(first: 6) {
+                nodes {
+                  ... on MediaImage {
+                    id
+                    fileStatus
+                    image {
+                      url
+                    }
+                  }
+                }
+              }
             }
             licence_use: field(key: "licence_use") {
               jsonValue
@@ -209,9 +250,18 @@ async function transformMetaobject(metaobject) {
     offerSentAt: metaobject.offer_sent_at?.jsonValue,
     offerMessage: metaobject.offer_message?.jsonValue,
     status: metaobject.status?.jsonValue,
+    sketchImage: metaobject.sketch_file?.reference?.image?.url,
+    sketchMessage: metaobject.sketch_message?.jsonValue,
+    finalImage: metaobject.final_file?.reference?.image?.url,
 
     description: metaobject.description?.jsonValue,
-    ReferenceImages: metaobject.reference_images?.jsonValue,
+    referenceImages: (metaobject.reference_images?.references?.nodes ?? []).map(
+      (node) => ({
+        id: node.id,
+        url: node.image?.url,
+        status: node.fileStatus,
+      }),
+    ),
     licenceUse: metaobject.licence_use?.jsonValue,
 
     background: metaobject.background?.jsonValue,
@@ -244,6 +294,10 @@ export async function saveCommissionRequest(handle, data, graphql) {
     { key: "expression", value: data.expression },
     { key: "extra_requests", value: data.extra_requests },
     { key: "product", value: data.product },
+    { key: "reference_images", value: data.referenceImages },
+    { key: "sketch_file", value: data.sketchFile },
+    { key: "sketch_message", value: data.sketchMessage },
+    { key: "final_file", value: data.finalFile },
   ].filter((field) => field.value);
   const response = await graphql(
     `
@@ -411,4 +465,89 @@ export async function sendDraftOrderInvoice(id, offerMessage, graphql) {
   }
 
   return result.draftOrder;
+}
+
+export async function uploadImage(file, graphql) {
+  const response = await graphql(
+    `
+      mutation ($input: [StagedUploadInput!]!) {
+        stagedUploadsCreate(input: $input) {
+          stagedTargets {
+            url
+            resourceUrl
+            parameters {
+              name
+              value
+            }
+          }
+          userErrors {
+            field
+            message
+          }
+        }
+      }
+    `,
+    {
+      variables: {
+        input: [
+          {
+            filename: file.name,
+            mimeType: file.type,
+            httpMethod: "POST",
+            resource: "IMAGE",
+            fileSize: String(file.size),
+          },
+        ],
+      },
+    },
+  );
+  const uploadPermissionAnswer = await response.json();
+  const uploadTargetInfo =
+    uploadPermissionAnswer.data.stagedUploadsCreate.stagedTargets[0];
+
+  const uploadForm = new FormData();
+  uploadTargetInfo.parameters.forEach((param) =>
+    uploadForm.append(param.name, param.value),
+  );
+  uploadForm.append("file", file);
+  const uploadResult = await fetch(uploadTargetInfo.url, {
+    method: "POST",
+    body: uploadForm,
+  });
+  if (!uploadResult.ok) {
+    throw new Error("The image could not be uploaded.");
+  }
+
+  const fileResponse = await graphql(
+    `
+      mutation ($files: [FileCreateInput!]!) {
+        fileCreate(files: $files) {
+          files {
+            id
+          }
+          userErrors {
+            message
+          }
+        }
+      }
+    `,
+    {
+      variables: {
+        files: [
+          {
+            originalSource: uploadTargetInfo.resourceUrl,
+            contentType: "IMAGE",
+          },
+        ],
+      },
+    },
+  );
+  const json = await fileResponse.json();
+  const result = json.data.fileCreate;
+
+  if (result.userErrors.length) {
+    throw new Error(result.userErrors[0].message);
+  }
+
+  return result.files[0].id;
 }

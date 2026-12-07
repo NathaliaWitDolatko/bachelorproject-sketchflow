@@ -7,7 +7,7 @@ embedded = true
 
 [access_scopes]
 # Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
-scopes = "read_products,read_metaobjects,write_products,write_metaobject_definitions,write_metaobjects, write_app_proxy, write_draft_orders, read_orders"
+scopes = "read_products,read_metaobjects,write_products,write_metaobject_definitions,write_metaobjects, write_app_proxy, write_draft_orders, read_orders, read_files, write_files"
 
 [product.metafields.app.demo_info]
 type = "single_line_text_field"
@@ -129,7 +129,7 @@ type = "multi_line_text_field"
 [metaobjects.app.commission.fields.status]
 name = "Status"
 type = "single_line_text_field"
-validations.choices = ["Requested", "Offer", "In progress", "Feedback", "Final drawing"]
+validations.choices = ["Requested", "Offer", "In progress", "Feedback", "Final drawing", "Completed"]
 
 # ---- Must-Have Details ----
 [metaobjects.app.commission.fields.description]
@@ -140,6 +140,7 @@ required = true
 [metaobjects.app.commission.fields.reference_images]
 name = "Reference images"
 type = "list.file_reference"
+validations.file_type_options = ["Image"]
 
 [metaobjects.app.commission.fields.licence_use]
 name = "Licence use"
@@ -161,3 +162,12 @@ validations.choices = ["Happy", "Sad", "Angry", "Neutral", "Other"]
 [metaobjects.app.commission.fields.extra_requests]
 name = "Extra requests"
 type = "multi_line_text_field"
+
+# ---- Feedback ----
+[metaobjects.app.commission.fields.sketch_file]
+name = "Sketch"
+type = "file_reference"
+
+[metaobjects.app.commission.fields.final_file]
+name = "Final drawing"
+type = "file_reference"

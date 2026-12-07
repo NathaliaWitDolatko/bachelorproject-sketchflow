@@ -6,6 +6,7 @@ import {
   createDraftOrder,
   sendDraftOrderInvoice,
   saveCommissionRequest,
+  uploadImage,
 } from "../models/commission.server";
 import CommissionStep from "../components/CommissionStep";
 import Timeline from "../components/Timeline";
@@ -26,6 +27,29 @@ export const action = async ({ request, params }) => {
   const { admin } = await authenticate.admin(request);
   const formData = await request.formData();
 
+  if (formData.get("formType") === "send-drawing") {
+    const drawingFile = formData.get("drawingFile");
+    const drawingType = formData.get("drawingType");
+    const message = formData.get("drawingMessage");
+
+    const fileId = await uploadImage(drawingFile, admin.graphql);
+
+    if (drawingType === "sketch") {
+      await saveCommissionRequest(
+        params.id,
+        { sketchFile: fileId, sketchMessage: message, status: "Feedback" },
+        admin.graphql,
+      );
+    } else {
+      await saveCommissionRequest(
+        params.id,
+        { finalFile: fileId, sketchMessage: message, status: "Completed" },
+        admin.graphql,
+      );
+    }
+
+    return { success: true };
+  }
   const requestData = {
     offerPrice: formData.get("offerPrice"),
     expectedDelivery: formData.get("expectedDelivery"),
@@ -40,11 +64,11 @@ export const action = async ({ request, params }) => {
       email: commission.email,
       lineItems: [
         {
-          title: `Commission for ${commission.name} - ${commission.productTitle}`,
+          title: `${commission.productTitle} - Commission for ${commission.name}`,
           quantity: 1,
           originalUnitPriceWithCurrency: {
             amount: requestData.offerPrice,
-            currencyCode: "DKK",
+            currencyCode: "USD",
           },
         },
       ],
@@ -79,6 +103,7 @@ export default function CommissionTimeline() {
   return (
     <s-page>
       <Timeline />
+
       <s-query-container>
         <s-grid
           gridTemplateColumns="@container (inline-size > 700px) 2fr 1fr, 1fr"
