@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Form } from "react-router";
 
-export default function SketchStep() {
+export default function SendDrawingStep() {
   const [drawingType, setDrawingType] = useState("sketch");
 
   return (

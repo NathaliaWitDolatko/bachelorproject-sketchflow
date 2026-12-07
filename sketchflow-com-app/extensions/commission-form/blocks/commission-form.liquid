@@ -15,7 +15,7 @@
             <p>You'll get an offer with the final price before paying for anything</p>
         </aside>
     
-        <form action="/apps/request-form" method="post">
+        <form action="/apps/request-form" method="post" enctype="multipart/form-data">
           <button class="close-btn" type="button" command="close" commandfor="commission-form">X</button>
         <div class="commission-field">
             <label>Name</label>
@@ -29,8 +29,8 @@
         
         <div class="commission-field">
             <label>Describe your commission</label>
-            <p>What or who should be drawn?</p>
-            <textarea name="description" rows="4" placeholder="Eg." required></textarea>
+            <p>What or who should be drawn? Describe how they look and the background.</p>
+            <textarea name="description" rows="4" placeholder="Eg. A portrait of my grey tabby cat with green eyes, sitting under an apple tree." required></textarea>
         </div>
         
         <div class="commission-field">
@@ -58,7 +58,11 @@
 
     <div class="commission-field">
         <label>Reference images</label>
-        <button class="btn" type="button">Add images</button>
+            <p>Add images of the subject, colours or mood you want, e.g. a reference sheet, photos or a moodboard.</p>
+        <label class="btn">
+             Add images
+            <input type="file" name="referenceImages" accept="image/*" multiple>
+        </label>
     </div>
     
     <div class="commission-field">
@@ -78,10 +82,29 @@
     
     <h3>Extra details - Optional</h3>
     <hr>
+
+    <div class="commission-field">
+        <label>Expression</label>
+            <p>What expression should the subject have?</p>
+        <div class="radio-option">
+        <label>
+            <input type="radio" name="expression" value="Happy"> Happy
+        </label>
+        <label>
+            <input type="radio" name="expression" value="Neutral"> Neutral
+        </label>
+        <label>
+            <input type="radio" name="expression" value="Sad"> Sad
+        </label>
+        <label>
+            <input type="radio" name="expression" value="Angry"> Angry
+        </label>
+        </div>
+    </div>
     
     <div class="commission-field">
         <label>Any extra requests?</label>
-        <textarea name="extra_requests" rows="4" placeholder="Eg."></textarea>
+        <textarea name="extra_requests" rows="4" placeholder="Eg. Soft pastel colours, and a small butterfly on her nose."></textarea>
     </div>
     
     <input type="hidden" name="productId" value="{{ product.id }}">
