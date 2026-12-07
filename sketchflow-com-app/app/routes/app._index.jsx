@@ -4,25 +4,13 @@ import { authenticate } from "../shopify.server";
 import { getCommissions } from "../models/commission.server";
 import { FilterTabs } from "../components/FilterTabs";
 import { useState } from "react";
+import { matchStatusToTab, isPaid, countDueThisWeek } from "../utils/overviewHelpers";
 
 export const loader = async ({ request }) => {
   const { admin } = await authenticate.admin(request);
   const commissionsData = await getCommissions(admin.graphql);
   return { commissionsData };
 };
-
-function matchStatusToTab(status) {
-  if (status === "Requested") return "new-request";
-  if (status === "In progress") return "to-do";
-  if (status === "Completed") return "finished";
-  return "awaiting-client";
-}
-
-function isPaid(status) {
-  return ["In progress", "Feedback", "Final drawing", "Completed"].includes(
-    status,
-  );
-}
 
 export default function Overview() {
   const { commissionsData } = useLoaderData();
@@ -45,20 +33,7 @@ export default function Overview() {
     (com) => matchStatusToTab(com.status) === "to-do",
   ).length;
 
-  const today = new Date();
-  const inOneWeek = new Date().setDate(today.getDate() + 7);
-
-  let dueThisWeekCount = 0;
-  for (const com of commissionsData) {
-    if (!com.delivery) continue;
-
-    if (matchStatusToTab(com.status) === "finished") continue;
-
-    const deadline = new Date(com.delivery);
-
-    if (deadline >= today && deadline <= inOneWeek) {
-      dueThisWeekCount = dueThisWeekCount + 1;
-    }
+   const dueThisWeekCount = countDueThisWeek(commissionsData)
   }
 
   return (
