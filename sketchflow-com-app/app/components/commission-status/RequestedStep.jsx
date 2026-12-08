@@ -49,28 +49,23 @@ export default function RequestedStep({ commissionData }) {
 
         <s-divider />
 
-        <s-stack gap="small-200">
-          <s-text fontWeight="bold">Reference images:</s-text>
-          <s-grid gridTemplateColumns="1fr 1fr 1fr" gap="small">
-            {commissionData.referenceImages.length > 0 && (
-              <s-stack gap="small">
-                <s-text fontWeight="bold">Reference images</s-text>
-                <s-grid gridTemplateColumns="1fr 1fr 1fr" gap="small">
-                  {commissionData.referenceImages.map(
-                    (image) =>
-                      image.url && (
-                        <s-image
-                          key={image.id}
-                          src={image.url}
-                          alt="Reference image"
-                        />
-                      ),
-                  )}
-                </s-grid>
-              </s-stack>
-            )}
-          </s-grid>
-        </s-stack>
+        {commissionData.referenceImages.length > 0 && (
+          <s-stack>
+            <s-text fontWeight="bold">Reference images:</s-text>
+            <s-grid gridTemplateColumns="1fr 1fr 1fr" gap="small">
+              {commissionData.referenceImages.map(
+                (image) =>
+                  image.url && (
+                    <s-image
+                      key={image.id}
+                      src={image.url}
+                      alt="Reference image"
+                    />
+                  ),
+              )}
+            </s-grid>
+          </s-stack>
+        )}
 
         <s-stack direction="inline" gap="small-200">
           <s-button

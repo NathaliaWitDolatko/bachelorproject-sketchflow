@@ -1,15 +1,30 @@
-import { useLoaderData, Link } from "react-router";
+import { useLoaderData, Link, Form } from "react-router";
 import { boundary } from "@shopify/shopify-app-react-router/server";
 import { authenticate } from "../shopify.server";
-import { getCommissions } from "../models/commission.server";
+import {
+  getCommissions,
+  deleteCommissionRequest,
+} from "../models/commission.server";
 import { FilterTabs } from "../components/FilterTabs";
 import { useState } from "react";
-import { matchStatusToTab, isPaid, countDueThisWeek } from "../utils/overviewHelpers";
+import {
+  matchStatusToTab,
+  isPaid,
+  countDueThisWeek,
+} from "../utils/overviewHelpers";
 
 export const loader = async ({ request }) => {
   const { admin } = await authenticate.admin(request);
   const commissionsData = await getCommissions(admin.graphql);
   return { commissionsData };
+};
+
+export const action = async ({ request }) => {
+  const { admin } = await authenticate.admin(request);
+  const formData = await request.formData();
+
+  await deleteCommissionRequest(formData.get("commissionId"), admin.graphql);
+  return null;
 };
 
 export default function Overview() {
@@ -33,8 +48,7 @@ export default function Overview() {
     (com) => matchStatusToTab(com.status) === "to-do",
   ).length;
 
-   const dueThisWeekCount = countDueThisWeek(commissionsData)
-  }
+  const dueThisWeekCount = countDueThisWeek(commissionsData);
 
   return (
     <s-page>
@@ -88,6 +102,7 @@ export default function Overview() {
                 <s-table-header>Step</s-table-header>
                 <s-table-header>Payment</s-table-header>
                 <s-table-header>Deadline</s-table-header>
+                <s-table-header></s-table-header>
                 <s-table-header></s-table-header>
               </s-table-header-row>
 
@@ -143,6 +158,23 @@ export default function Overview() {
                       ) : (
                         <s-text color="subdued">-</s-text>
                       )}
+                    </s-table-cell>
+
+                    <s-table-cell>
+                      <Form method="post">
+                        <input
+                          type="hidden"
+                          name="commissionId"
+                          value={com.id}
+                        />
+                        <s-button
+                          type="submit"
+                          variant="tertiary"
+                          tone="critical"
+                          icon="delete"
+                          accessibilityLabel={`Delete ${com.name}'s commission`}
+                        />
+                      </Form>
                     </s-table-cell>
 
                     <s-table-cell>

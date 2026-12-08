@@ -102,7 +102,12 @@ export default function CommissionTimeline() {
 
   return (
     <s-page>
-      <Timeline />
+      <s-box paddingBlockEnd="base">
+        <s-button href="/app" variant="tertiary" icon="arrow-left">
+          Back to commissions
+        </s-button>
+      </s-box>
+      <Timeline status={commissionData.status} />
 
       <s-query-container>
         <s-grid

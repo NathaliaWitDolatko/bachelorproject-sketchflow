@@ -64,6 +64,11 @@ p {
   font-weight: 500;
   cursor: pointer;
   width: 100%;
+  font-weight: 500;
+  font-size: 0.9rem;
+  display: block;
+  text-align: center;
+  box-sizing: border-box;
 }
 
 .btn:hover {
@@ -109,6 +114,11 @@ textarea {
     font-weight: 400;
   }
 }
+
+.field-text {
+  margin-bottom: 15px;
+  margin-top: -5px;
+}
 /* === Product Details ===*/
 aside {
   background-color: white;
@@ -128,5 +138,16 @@ aside {
 
   .product-info p {
     margin-top: 0px;
+  }
+}
+
+@media (max-width: 600px) {
+  .commission-form {
+    flex-direction: column;
+  }
+
+  aside {
+    max-width: none;
+    height: auto;
   }
 }

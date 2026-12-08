@@ -1,12 +1,14 @@
 {{ 'commission-form.css' | asset_url | stylesheet_tag }}
+
 {% if product.tags contains 'commission' %}
+<script src="{{ 'commission-form.js' | asset_url }}" defer></script>
   <button class="shopify-btn" command="show-modal" commandfor="commission-form">Request Commission</button>
 
   <dialog id="commission-form">
     <section class="commission-form">
         <aside>
             <h2>You're requesting:</h2>
-              <img src="{{product.featured_image | image_url: width: 800  }}" alt="{{ product.featured_image.alt | escape}}">
+              {{ product.featured_image | image_url: width: 800 | image_tag }}
             <div class="product-info">
                   <h3>{{product.title}}</h3>
                   <p>From {{ product.price | money }}</p>     
@@ -29,7 +31,7 @@
         
         <div class="commission-field">
             <label>Describe your commission</label>
-            <p>What or who should be drawn? Describe how they look and the background.</p>
+            <p class="field-text">What or who should be drawn? Describe how they look and the background.</p>
             <textarea name="description" rows="4" placeholder="Eg. A portrait of my grey tabby cat with green eyes, sitting under an apple tree." required></textarea>
         </div>
         
@@ -58,11 +60,12 @@
 
     <div class="commission-field">
         <label>Reference images</label>
-            <p>Add images of the subject, colours or mood you want, e.g. a reference sheet, photos or a moodboard.</p>
+            <p class="field-text">Add images of the subject, colours or mood you want, e.g. a reference sheet, photos or a moodboard.</p>
         <label class="btn">
              Add images
-            <input type="file" name="referenceImages" accept="image/*" multiple>
+            <input type="file" name="referenceImages" accept="image/*" multiple hidden>
         </label>
+        <p class="image-count"></p>
     </div>
     
     <div class="commission-field">
@@ -85,7 +88,7 @@
 
     <div class="commission-field">
         <label>Expression</label>
-            <p>What expression should the subject have?</p>
+            <p class="field-text">What expression should the subject have?</p>
         <div class="radio-option">
         <label>
             <input type="radio" name="expression" value="Happy"> Happy

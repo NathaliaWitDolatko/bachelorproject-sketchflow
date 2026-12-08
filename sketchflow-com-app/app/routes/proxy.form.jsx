@@ -1,4 +1,3 @@
-import { redirect } from "react-router";
 import { authenticate } from "../shopify.server";
 import {
   saveCommissionRequest,
@@ -7,14 +6,21 @@ import {
   uploadImage,
 } from "../models/commission.server";
 
-export const loader = async ({ request }) => {
-  await authenticate.public.appProxy(request);
-  return redirect("/");
-};
-
 export const action = async ({ request }) => {
-  const { admin } = await authenticate.public.appProxy(request);
+  const { liquid, admin } = await authenticate.public.appProxy(request);
   const formData = await request.formData();
+
+  const commissionData = {
+    name: formData.get("name"),
+    email: formData.get("email"),
+    description: formData.get("description"),
+    licence_use: formData.get("licence_use"),
+    expression: formData.get("expression"),
+    background: formData.get("background"),
+    extra_requests: formData.get("extra_requests") || "",
+    product: `gid://shopify/Product/${formData.get("productId")}`,
+    status: "Requested",
+  };
 
   const files = formData.getAll("referenceImages");
   const imageIds = [];
@@ -29,18 +35,6 @@ export const action = async ({ request }) => {
     commissionData.referenceImages = JSON.stringify(imageIds);
   }
 
-  const commissionData = {
-    name: formData.get("name"),
-    email: formData.get("email"),
-    description: formData.get("description"),
-    licence_use: formData.get("licence_use"),
-    expression: formData.get("expression"),
-    background: formData.get("background"),
-    extra_requests: formData.get("extra_requests") || "",
-    product: `gid://shopify/Product/${formData.get("productId")}`,
-    status: "Requested",
-  };
-
   const errors = validateCommissionRequest(commissionData);
   if (errors) {
     return Response.json({ errors }, { status: 400 });
@@ -52,5 +46,11 @@ export const action = async ({ request }) => {
     admin.graphql,
   );
 
-  return redirect("/");
+  return liquid(`
+  <section style="max-width: 600px; margin: 4rem auto; display: flex; flex-direction: column; align-items: center;">
+    <h1>Your request was sent!</h1>
+    <p>You can expect an email with an offer, when the artist has reviewed your request.</p>
+    <a href="/" class="button">Back to the shop</a>
+  </section>
+`);
 };
